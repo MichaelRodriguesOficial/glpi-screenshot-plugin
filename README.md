@@ -16,7 +16,7 @@ This is a fork of the original [Screenshot Plugin for GLPI](https://github.com/c
 
 - **Michael Rodrigues** — [github.com/MichaelRodriguesOficial](https://github.com/MichaelRodriguesOficial)
 
-Repository: [github.com/MichaelRodriguesOficial/glpi-screenshot-plugin](https://github.com/MichaelRodriguesOficial/glpi-screenshot-plugin) *(update this link if your repository is named differently)*
+Repository: [github.com/MichaelRodriguesOficial/glpi-screenshot-plugin](https://github.com/MichaelRodriguesOficial/glpi-screenshot-plugin)
 
 All credit for the original plugin design and implementation goes to Curtis Conard. This fork focuses on GLPI 11 compatibility fixes (bootstrap changes, `/public` directory conventions, HTTP exception handling, asset versioning) and a few bug fixes on top of the original codebase.
 
