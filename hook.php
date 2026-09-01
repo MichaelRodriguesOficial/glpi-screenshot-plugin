@@ -20,14 +20,16 @@
  --------------------------------------------------------------------------
  */
 
+use GlpiPlugin\Screenshot\Migration;
+
 function plugin_screenshot_install()
 {
-   $migration = new PluginScreenshotMigration(PLUGIN_SCREENSHOT_VERSION);
-   $migration->applyMigrations();
-	return true;
+    $migration = new Migration(PLUGIN_SCREENSHOT_VERSION);
+    $migration->applyMigrations();
+    return true;
 }
 
 function plugin_screenshot_uninstall()
 {
-	return true;
+    return true;
 }
