@@ -49,3 +49,18 @@ msgstr "Ferma registrazione"
 msgid "Start recording"
 msgstr "Inizia registrazione"
 
+#: public/js/screenshot.js
+msgid "Your browser does not support screen capture. Please use HTTPS or a modern browser."
+msgstr "Il tuo browser non supporta l'acquisizione dello schermo. Usa HTTPS o un browser moderno."
+
+#: public/js/screenshot.js
+msgid "Failed to capture screenshot. Please ensure you granted screen sharing permission."
+msgstr "Acquisizione dello screenshot non riuscita. Assicurati di aver concesso l'autorizzazione alla condivisione dello schermo."
+
+#: public/js/screenshot.js
+msgid "Your browser does not support screen recording. Please use HTTPS or a modern browser."
+msgstr "Il tuo browser non supporta la registrazione dello schermo. Usa HTTPS o un browser moderno."
+
+#: public/js/screenshot.js
+msgid "Failed to start screen recording. Please ensure you granted screen sharing permission."
+msgstr "Impossibile avviare la registrazione dello schermo. Assicurati di aver concesso l'autorizzazione alla condivisione dello schermo."

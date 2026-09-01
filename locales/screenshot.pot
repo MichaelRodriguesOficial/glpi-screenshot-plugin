@@ -58,3 +58,19 @@ msgstr ""
 #: js/screenshot.js:278
 msgid "Start recording"
 msgstr ""
+
+#: public/js/screenshot.js
+msgid "Your browser does not support screen capture. Please use HTTPS or a modern browser."
+msgstr ""
+
+#: public/js/screenshot.js
+msgid "Failed to capture screenshot. Please ensure you granted screen sharing permission."
+msgstr ""
+
+#: public/js/screenshot.js
+msgid "Your browser does not support screen recording. Please use HTTPS or a modern browser."
+msgstr ""
+
+#: public/js/screenshot.js
+msgid "Failed to start screen recording. Please ensure you granted screen sharing permission."
+msgstr ""

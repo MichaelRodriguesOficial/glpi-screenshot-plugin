@@ -20,7 +20,19 @@
  */
 
 /* global CFG_GLPI */
-/* global GLPI_PLUGINS_PATH */
+
+function buildPluginUrl(path) {
+   // Always build from CFG_GLPI.root_doc (this is GLPI's own recommended pattern
+   // since 11.0, and correctly handles installs that live under a subdirectory).
+   // Do NOT hand-roll a leading "/plugins/..." path yourself: an accidental
+   // double slash (e.g. "/" + "/plugins/...") makes the browser interpret
+   // "plugins" as a hostname instead of a path, causing ERR_NAME_NOT_RESOLVED.
+   if (path.startsWith('/')) {
+      path = path.substring(1);
+   }
+   return CFG_GLPI.root_doc + '/plugins/screenshot/' + path;
+}
+
 window.GLPIMediaCapture = new function() {
 
    /**
@@ -40,9 +52,15 @@ window.GLPIMediaCapture = new function() {
     * Check if the browser supports this feature. If not, this will hide the timeline button.
     */
    this.evalTimelineAction = function() {
+
       if (isMobileBrowser()) {
          $('#attach_screenshot_timeline').hide();
          $('#attach_screenrecording_timeline').hide();
+      } else if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+         // Browser doesn't support getDisplayMedia - hide buttons
+         $('#attach_screenshot_timeline').hide();
+         $('#attach_screenrecording_timeline').hide();
+      } else {
       }
    }
 
@@ -83,6 +101,11 @@ window.GLPIMediaCapture = new function() {
     * @param {integer} items_id The ID of the item this recording would be attached to.
     */
    function captureScreenshot(form_obj, itemtype, items_id) {
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+         alert(__('Your browser does not support screen capture. Please use HTTPS or a modern browser.', 'screenshot'));
+         return;
+      }
       navigator.mediaDevices.getDisplayMedia({video: true})
       .then(mediaStream => {
          const track = mediaStream.getVideoTracks()[0];
@@ -121,15 +144,18 @@ window.GLPIMediaCapture = new function() {
             $(this).attr('disabled', true);
             $.ajax({
                type: 'POST',
-               url: CFG_GLPI.root_doc+"/"+GLPI_PLUGINS_PATH.screenshot+"/ajax/screenshot.php",
+               url: screenshot_url,
                data: ajax_data
-            }).done(function() {
+            }).always(function() {
+               // Reload regardless of the HTTP status: the upload itself has
+               // finished (successfully or not) by the time this fires, and
+               // the timeline will reflect whatever actually happened.
                location.reload();
             });
          });
 
          if (typeof ImageCapture !== "undefined") {
-            imageCapture = new ImageCapture(track);
+            let imageCapture = new ImageCapture(track);
             imageCapture.grabFrame().then(img => {
                updateCanvases(img, form_obj.find('#screenshotPreview').get(0), form_obj.find('#screenshotFull').get(0));
                track.stop();
@@ -152,6 +178,9 @@ window.GLPIMediaCapture = new function() {
                }
             });
          }
+      }).catch(function(err) {
+         console.error('Screenshot capture error:', err);
+         alert(__('Failed to capture screenshot. Please ensure you granted screen sharing permission.', 'screenshot'));
       });
    }
 
@@ -184,7 +213,12 @@ window.GLPIMediaCapture = new function() {
     * @param {integer} items_id The ID of the item this recording would be attached to.
     */
    function showRecordingForm(edit_panel, itemtype, items_id) {
+
       edit_panel.empty();
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+         alert(__('Your browser does not support screen recording. Please use HTTPS or a modern browser.', 'screenshot'));
+         return;
+      }
       navigator.mediaDevices.getDisplayMedia({video: true, frameRate: 10})
       .then(mediaStream => {
          const track = mediaStream.getVideoTracks()[0];
@@ -217,11 +251,11 @@ window.GLPIMediaCapture = new function() {
             data.append('format', 'video/webm');
             $.ajax({
                type: 'POST',
-               url: CFG_GLPI.root_doc+"/"+GLPI_PLUGINS_PATH.screenshot+"/ajax/screenshot.php",
+               url: screenshot_url,
                data: data,
                processData: false,
                contentType: false
-            }).done(function() {
+            }).always(function() {
                location.reload();
             });
          }
@@ -263,6 +297,9 @@ window.GLPIMediaCapture = new function() {
          }
          $(edit_panel).on('click', 'button[name="start"]', {}, startRecording);
          //$(edit_panel).on('click', 'button[name="restart"]', {}, restartRecording);
+      }).catch(function(err) {
+         console.error('Screen recording error:', err);
+         alert(__('Failed to start screen recording. Please ensure you granted screen sharing permission.', 'screenshot'));
       });
 
       $(edit_panel).html(`
@@ -287,21 +324,30 @@ window.GLPIMediaCapture = new function() {
       return $(`
 <div id="${type}EditPanel" class="itil-timeline-edit-panel">
     <div class="timeline-item mb-3 ${type} collapse show" aria-expanded="true" data-bs-parent="#${type}EditPanel">
-    
+
     </div>
 </div>`).appendTo(timeline_content);
    }
 
    // Get Config
+
+   let config_url = buildPluginUrl('ajax/config.php');
+   let screenshot_url = buildPluginUrl('ajax/screenshot.php');
+
    $.ajax({
       type: 'GET',
-      url: CFG_GLPI.root_doc+"/"+GLPI_PLUGINS_PATH.screenshot+"/ajax/config.php",
+      url: config_url,
    }).done(function(cfg) {
       config = cfg;
+   }).fail(function(jqXHR, textStatus, errorThrown) {
+      console.error('[Screenshot Plugin] Failed to load config:', textStatus, errorThrown);
    });
 
+
    $(document).on('click', '#attach_screenshot_timeline', function() {
+
       let edit_panel = $($(this).data('editpanel'));
+
       if (edit_panel.length === 0) {
          edit_panel = insertEditForm('screenshot');
       }
@@ -311,7 +357,9 @@ window.GLPIMediaCapture = new function() {
    });
 
    $(document).on('click', '#attach_screenrecording_timeline', function() {
+
       let edit_panel = $($(this).data('editpanel'));
+
       if (edit_panel.length === 0) {
          edit_panel = insertEditForm('screenrecording');
       }
@@ -319,4 +367,5 @@ window.GLPIMediaCapture = new function() {
       const items_id = $(this).data('items_id');
       showRecordingForm(edit_panel, itemtype, items_id);
    });
+
 }

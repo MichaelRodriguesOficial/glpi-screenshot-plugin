@@ -20,9 +20,13 @@
  --------------------------------------------------------------------------
  */
 
-include ('../../../inc/includes.php');
+use GlpiPlugin\Screenshot\Config;
+use Glpi\Exception\Http\MethodNotAllowedHttpException;
 
-header("Content-Type: application/json; charset=UTF-8", true);
+// NB: as of GLPI 11.0, GLPI's bootstrap is done automatically before this
+// legacy script runs; include('../../../inc/includes.php') is no longer
+// necessary (and its relative path would be wrong now that this file lives
+// under public/ajax/ rather than ajax/ directly).
 
 $plugin = new Plugin();
 if (!$plugin->isActivated('screenshot')) {
@@ -32,9 +36,9 @@ if (!$plugin->isActivated('screenshot')) {
 Html::header_nocache();
 
 if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
-   // Bad request method
-   die(405);
+   throw new MethodNotAllowedHttpException();
 }
 
-$config = Config::getConfigurationValues('plugin:screenshot');
+$config = Config::getConfig(true);
+header("Content-Type: application/json; charset=UTF-8", true);
 echo json_encode($config, JSON_FORCE_OBJECT | JSON_UNESCAPED_SLASHES);

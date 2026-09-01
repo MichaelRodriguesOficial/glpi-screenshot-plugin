@@ -1,21 +1,37 @@
 {
-  "require": {
-    "php": "^7.4"
-  },
-  "repositories": [
+  "name": "michaelrodriguesoficial/glpi-screenshot-plugin",
+  "description": "Take a screenshot or screen recording directly from GLPI and attach it to a ticket, change or problem (GLPI 11 fork)",
+  "type": "glpi-plugin",
+  "license": "GPL-2.0-or-later",
+  "authors": [
     {
-      "type": "vcs",
-      "url": "https://github.com/cconard96/tools"
+      "name": "Curtis Conard",
+      "homepage": "https://github.com/cconard96/glpi-screenshot-plugin",
+      "role": "Original author"
+    },
+    {
+      "name": "Michael Rodrigues",
+      "homepage": "https://github.com/MichaelRodriguesOficial",
+      "role": "GLPI 11 fork maintainer"
     }
   ],
-  "require-dev": {
-    "glpi-project/tools": "dev-debug/master"
+  "require": {
+    "php": "^8.2"
+  },
+  "require-dev": {},
+  "autoload": {
+    "psr-4": {
+      "GlpiPlugin\\Screenshot\\": "src/"
+    }
   },
   "config": {
     "optimize-autoloader": true,
     "platform": {
-      "php": "7.4.0"
+      "php": "8.2.0"
     },
-    "sort-packages": true
+    "sort-packages": true,
+    "allow-plugins": {
+      "wikimedia/composer-merge-plugin": true
+    }
   }
 }
