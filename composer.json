@@ -1,6 +1,6 @@
 {
   "name": "michaelrodriguesoficial/glpi-screenshot-plugin",
-  "description": "Take a screenshot or screen recording directly from GLPI and attach it to a ticket, change or problem (GLPI 11 fork)",
+  "description": "Take a screenshot or screen recording directly from GLPI and attach it to a ticket, change or problem (GLPI 12 fork)",
   "type": "glpi-plugin",
   "license": "GPL-2.0-or-later",
   "authors": [
@@ -12,11 +12,11 @@
     {
       "name": "Michael Rodrigues",
       "homepage": "https://github.com/MichaelRodriguesOficial",
-      "role": "GLPI 11 fork maintainer"
+      "role": "Fork maintainer"
     }
   ],
   "require": {
-    "php": "^8.2"
+    "php": "^8.3"
   },
   "require-dev": {},
   "autoload": {
@@ -27,7 +27,7 @@
   "config": {
     "optimize-autoloader": true,
     "platform": {
-      "php": "8.2.0"
+      "php": "8.3.0"
     },
     "sort-packages": true,
     "allow-plugins": {

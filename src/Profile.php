@@ -30,7 +30,9 @@ use Session;
 
 class Profile extends CommonGLPI
 {
-    public static $rightname = "config";
+    // GLPI 12 declares `CommonGLPI::$rightname` as `string`: redeclaring it without
+    // the native type is a fatal error ("Type of ... must be string").
+    public static string $rightname = 'config';
 
     public function getTabNameForItem(CommonGLPI $item, $withtemplate = false)
     {

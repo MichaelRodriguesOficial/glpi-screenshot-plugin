@@ -154,13 +154,13 @@ class Screenshot extends CommonGLPI
 
         echo "<li id='attach_screenshot_timeline' data-editpanel='$edit_panel' data-itemtype='{$itilitem::getType()}' data-items_id='{$itilitem->getID()}'>
               <button type='button' class='btn btn-sm btn-ghost-secondary'>
-                 <i class='fas fa-camera'></i> " . __("Screenshot", 'screenshot') . "
+                 <i class='ti ti-camera'></i> " . __("Screenshot", 'screenshot') . "
               </button>
            </li>";
         if (Session::haveRight('plugin_screenshot_recording', CREATE)) {
             echo "<li id='attach_screenrecording_timeline' data-editpanel='$edit_panel' data-itemtype='{$itilitem::getType()}' data-items_id='{$itilitem->getID()}'>
                <button type='button' class='btn btn-sm btn-ghost-secondary'>
-                  <i class='fas fa-video'></i> " . __("Screen Recording", 'screenshot') . "
+                  <i class='ti ti-video'></i> " . __("Screen Recording", 'screenshot') . "
                </button>
             </li>";
         }

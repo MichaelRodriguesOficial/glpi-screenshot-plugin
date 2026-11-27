@@ -35,8 +35,6 @@ use Toolbox;
  */
 class Config extends CommonGLPI
 {
-    static protected bool $notable = true;
-
     public function getTabNameForItem(CommonGLPI $item, $withtemplate = false)
     {
         if (!$withtemplate && $item->getType() === GlpiConfig::class) {
@@ -57,22 +55,19 @@ class Config extends CommonGLPI
 
         echo "<form name='form' action=\"" . Toolbox::getItemTypeFormURL(GlpiConfig::class) . "\" method='post'>";
         echo "<div class='center' id='tabsbody'>";
-        echo "<table class='tab_cadre_fixe'><thead>";
-        echo "<th colspan='4'>" . __('Screenshot Settings', 'screenshot') . '</th></thead><td>';
+        echo "<table class='tab_cadre_fixe'>";
+        echo "<thead><tr><th colspan='2'>" . __('Screenshot Settings', 'screenshot') . '</th></tr></thead>';
+        echo "<tr class='tab_bg_1'><td>";
         echo "<input type='hidden' name='config_class' value='" . __CLASS__ . "'>";
         echo "<input type='hidden' name='config_context' value='plugin:screenshot'>";
-        echo __('Screenshot Format') . '</td>';
+        echo __('Screenshot Format', 'screenshot') . '</td>';
         echo '<td>';
         Dropdown::showFromArray('screenshot_format', Screenshot::getScreenshotFormats(), [
             'value' => $config['screenshot_format'] ?? 'image/png'
         ]);
-        echo '</td><td></td><td></td></tr>';
-        echo '</table>';
-
-        echo "<table class='tab_cadre_fixe'>";
-        echo "<tr class='tab_bg_2'>";
-        echo "<td colspan='4' class='center'>";
-        echo "<input type='submit' name='update' class='submit' value=\"" . _sx('button', 'Save') . '">';
+        echo '</td></tr>';
+        echo "<tr class='tab_bg_2'><td colspan='2' class='center'>";
+        echo "<button type='submit' name='update' value='1' class='btn btn-primary'>" . _sx('button', 'Save') . '</button>';
         echo '</td></tr>';
         echo '</table>';
         echo '</div>';
@@ -86,6 +81,27 @@ class Config extends CommonGLPI
             $config->showForm();
         }
         return true;
+    }
+
+    /**
+     * Called by core `Config::prepareInputForUpdate()` when the settings form is saved
+     * (because the form posts `config_class`). Only known keys with valid values are
+     * kept, so form plumbing (`update`, `config_class`, ...) is never stored as
+     * plugin configuration.
+     *
+     * @param array<string, mixed> $input
+     * @return ConfigFields
+     */
+    public static function configUpdate(array $input): array
+    {
+        $values = [];
+        if (
+            isset($input['screenshot_format'])
+            && array_key_exists($input['screenshot_format'], Screenshot::getScreenshotFormats())
+        ) {
+            $values['screenshot_format'] = $input['screenshot_format'];
+        }
+        return $values;
     }
 
     /**

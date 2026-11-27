@@ -23,17 +23,16 @@
 use GlpiPlugin\Screenshot\Config;
 use GlpiPlugin\Screenshot\Screenshot;
 use Glpi\Exception\Http\BadRequestHttpException;
-use Glpi\Exception\Http\ForbiddenHttpException;
-use Glpi\Exception\Http\MethodNotAllowedHttpException;
+use Glpi\Exception\Http\AccessDeniedHttpException;
+use Glpi\Exception\Http\HttpException;
+use Glpi\Exception\Http\NotFoundHttpException;
 
-// NB: as of GLPI 11.0, GLPI's bootstrap is done automatically before this
-// legacy script runs; include('../../../inc/includes.php') is no longer
-// necessary (and its relative path would be wrong now that this file lives
-// under public/ajax/ rather than ajax/ directly).
+// NB: GLPI bootstraps itself before running this legacy script (since 11.0), so
+// no include of `inc/includes.php` is needed (deprecated in GLPI 12).
 
-$plugin = new Plugin();
-if (!$plugin->isActivated('screenshot')) {
-   Html::displayNotFoundError();
+if (!Plugin::isPluginActive('screenshot')) {
+   // `Html::displayNotFoundError()` was removed in GLPI 12.
+   throw new NotFoundHttpException();
 }
 
 Html::header_nocache();
@@ -46,7 +45,7 @@ Session::checkLoginUser();
 // HTTP exceptions instead, which the framework turns into a proper response
 // even after other work (like adding the document) already happened.
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-   throw new MethodNotAllowedHttpException();
+   throw new HttpException(405, 'Method not allowed');
 }
 if (
    !isset($_POST['itemtype'], $_POST['items_id'], $_POST['format'])
@@ -69,7 +68,7 @@ if (
    !$target_item->getFromDB($items_id)
    || !(method_exists($target_item, 'canAddItem') ? $target_item->canAddItem(Document::class) : $target_item->can($items_id, UPDATE))
 ) {
-   throw new ForbiddenHttpException();
+   throw new AccessDeniedHttpException();
 }
 
 $config = Config::getConfig(true);
@@ -82,7 +81,7 @@ if (isset($_POST['img'])) {
    }
    if (Screenshot::isValidScreenshot($_POST['img']) === false) {
       Session::addMessageAfterRedirect('Unauthorized screenshot format', false, ERROR);
-      throw new ForbiddenHttpException();
+      throw new AccessDeniedHttpException();
    }
 
    // Name format: Screenshot + Timestamp + random 5 character hex + extension
@@ -91,7 +90,7 @@ if (isset($_POST['img'])) {
    $file_name = 'Screenshot ' . $filename_timestamp . ' ' . sprintf('%05X', random_int(0, 1048575)) . '.' . $ext;
    if (!Document::isValidDoc($file_name)) {
       Session::addMessageAfterRedirect('Unauthorized file type', false, ERROR);
-      throw new ForbiddenHttpException();
+      throw new AccessDeniedHttpException();
    }
    // $_POST['img'] is a "data:image/png;base64,...." URI produced by canvas.toDataURL().
    // This is NOT something file_get_contents() can read directly (PHP's data:// stream
@@ -141,7 +140,7 @@ if (isset($_POST['img'])) {
 
    if (!Screenshot::isValidScreenRecording($_FILES['blob']['tmp_name'])) {
       Session::addMessageAfterRedirect('Unauthorized screen recording format', false, ERROR);
-      throw new ForbiddenHttpException();
+      throw new AccessDeniedHttpException();
    }
 
    // Name format: Screen Recording + Timestamp + random 5 character hex + extension
@@ -150,7 +149,7 @@ if (isset($_POST['img'])) {
    $file_name = 'Screen Recording ' . $filename_timestamp . ' ' . sprintf('%05X', random_int(0, 1048575)) . '.' . $ext;
    if (!Document::isValidDoc($file_name)) {
       Session::addMessageAfterRedirect('Unauthorized file type', false, ERROR);
-      throw new ForbiddenHttpException();
+      throw new AccessDeniedHttpException();
    }
 
    $data = $_FILES['blob'];

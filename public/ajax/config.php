@@ -21,24 +21,26 @@
  */
 
 use GlpiPlugin\Screenshot\Config;
-use Glpi\Exception\Http\MethodNotAllowedHttpException;
+use Glpi\Exception\Http\HttpException;
+use Glpi\Exception\Http\NotFoundHttpException;
 
-// NB: as of GLPI 11.0, GLPI's bootstrap is done automatically before this
-// legacy script runs; include('../../../inc/includes.php') is no longer
-// necessary (and its relative path would be wrong now that this file lives
-// under public/ajax/ rather than ajax/ directly).
+// NB: GLPI bootstraps itself before running this legacy script (since 11.0), so
+// no include of `inc/includes.php` is needed (deprecated in GLPI 12).
 
-$plugin = new Plugin();
-if (!$plugin->isActivated('screenshot')) {
-   Html::displayNotFoundError();
+if (!Plugin::isPluginActive('screenshot')) {
+   // `Html::displayNotFoundError()` was removed in GLPI 12.
+   throw new NotFoundHttpException();
 }
 
 Html::header_nocache();
 
 if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
-   throw new MethodNotAllowedHttpException();
+   throw new HttpException(405, 'Method not allowed');
 }
 
 $config = Config::getConfig(true);
 header("Content-Type: application/json; charset=UTF-8", true);
-echo json_encode($config, JSON_FORCE_OBJECT | JSON_UNESCAPED_SLASHES);
+// Only expose what the browser actually needs.
+echo json_encode([
+   'screenshot_format' => $config['screenshot_format'] ?? 'image/png',
+], JSON_FORCE_OBJECT | JSON_UNESCAPED_SLASHES);

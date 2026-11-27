@@ -21,9 +21,10 @@
  --------------------------------------------------------------------------
  */
 
-define('PLUGIN_SCREENSHOT_VERSION', '3.0.0');
-define('PLUGIN_SCREENSHOT_MIN_GLPI', '11.0.0');
-define('PLUGIN_SCREENSHOT_MAX_GLPI', '11.0.99');
+define('PLUGIN_SCREENSHOT_VERSION', '4.0.0');
+define('PLUGIN_SCREENSHOT_MIN_GLPI', '12.0.0');
+define('PLUGIN_SCREENSHOT_MAX_GLPI', '12.0.99');
+define('PLUGIN_SCREENSHOT_MIN_PHP', '8.3');
 
 use GlpiPlugin\Screenshot\Config;
 use GlpiPlugin\Screenshot\Profile;
@@ -34,7 +35,9 @@ function plugin_init_screenshot()
 {
     global $PLUGIN_HOOKS;
 
-    $PLUGIN_HOOKS['csrf_compliant']['screenshot'] = true;
+    // NB: GLPI 12 removed the `csrf_compliant` hook. CSRF protection is now done
+    // by the core through the browser-native `Sec-Fetch-Site`/`Origin` headers,
+    // so plugins no longer declare anything nor send CSRF tokens.
 
     if (Plugin::isPluginActive('screenshot')) {
         // Register Config tab on Config
@@ -44,7 +47,9 @@ function plugin_init_screenshot()
         // Register timeline actions for screenshot and screen recording buttons
         $PLUGIN_HOOKS[Hooks::TIMELINE_ACTIONS]['screenshot'] = [Screenshot::class, 'timelineActions'];
         // Add JavaScript for capture functionality
-        $PLUGIN_HOOKS[Hooks::ADD_JAVASCRIPT]['screenshot'] = 'public/js/screenshot.js';
+        // Path is relative to the plugin's `public/` directory: GLPI serves it at
+        // /plugins/screenshot/js/screenshot.js (URLs containing `/public` are deprecated).
+        $PLUGIN_HOOKS[Hooks::ADD_JAVASCRIPT]['screenshot'] = 'js/screenshot.js';
     }
 }
 
@@ -59,29 +64,19 @@ function plugin_version_screenshot()
         'requirements' => [
             'glpi'   => [
                 'min' => PLUGIN_SCREENSHOT_MIN_GLPI,
-                'max' => PLUGIN_SCREENSHOT_MAX_GLPI
-            ]
+                'max' => PLUGIN_SCREENSHOT_MAX_GLPI,
+            ],
+            'php'    => [
+                'min' => PLUGIN_SCREENSHOT_MIN_PHP,
+            ],
         ]
     ];
 }
 
 function plugin_screenshot_check_prerequisites()
 {
-    if (!method_exists('Plugin', 'checkGlpiVersion')) {
-        $version = preg_replace('/^((\d+\.?)+).*$/', '$1', GLPI_VERSION);
-        $matchMinGlpiReq = version_compare($version, PLUGIN_SCREENSHOT_MIN_GLPI, '>=');
-        $matchMaxGlpiReq = version_compare($version, PLUGIN_SCREENSHOT_MAX_GLPI, '<');
-        if (!$matchMinGlpiReq || !$matchMaxGlpiReq) {
-            echo vsprintf(
-                'This plugin requires GLPI >= %1$s and < %2$s.',
-                [
-                    PLUGIN_SCREENSHOT_MIN_GLPI,
-                    PLUGIN_SCREENSHOT_MAX_GLPI,
-                ]
-            );
-            return false;
-        }
-    }
+    // GLPI and PHP version requirements are declared in plugin_version_screenshot()
+    // and checked by GLPI itself.
     return true;
 }
 

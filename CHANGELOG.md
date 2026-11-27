@@ -4,9 +4,29 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
-> This is a fork of the [original plugin](https://github.com/cconard96/glpi-screenshot-plugin) by Curtis Conard, maintained for GLPI 11 by [Michael Rodrigues](https://github.com/MichaelRodriguesOficial).
+> This is a fork of the [original plugin](https://github.com/cconard96/glpi-screenshot-plugin) by Curtis Conard, maintained by [Michael Rodrigues](https://github.com/MichaelRodriguesOficial).
 
-## [3.0.1] - Unreleased (bugfix pass)
+## [4.0.0] - 2026-11-27
+
+### Changed
+- **GLPI 12 compatibility**: the plugin now targets GLPI 12.0.x exclusively (GLPI 11 users should stay on 3.0.0).
+- Minimum PHP version raised to 8.3, the minimum required by GLPI 12 (`composer.json` and the plugin requirements).
+- JavaScript is now registered as `js/screenshot.js` and served at `/plugins/screenshot/js/screenshot.js`; plugin URLs containing `/public` are deprecated in GLPI 12.
+- Timeline buttons use Tabler icons (`ti ti-camera`, `ti ti-video`), like the rest of the GLPI 12 interface.
+- `ajax/config.php` now only returns the screenshot format instead of every value stored for the plugin.
+
+### Fixed
+- **Fatal error on GLPI 12**: `GlpiPlugin\Screenshot\Profile::$rightname` is now declared as `string`, matching the native type GLPI 12 added to `CommonGLPI::$rightname`.
+- `Html::displayNotFoundError()` (removed in GLPI 12) replaced with `Glpi\Exception\Http\NotFoundHttpException`.
+- Error paths threw `ForbiddenHttpException` and `MethodNotAllowedHttpException`, which do not exist in GLPI; they now use `AccessDeniedHttpException` and `HttpException(405)`.
+- Saving the settings form stored `update` and `config_class` as plugin configuration values. A `Config::configUpdate()` whitelist now keeps only a valid `screenshot_format`.
+- Settings form markup fixed (missing table row, untranslated "Screenshot Format" label).
+
+### Removed
+- `csrf_compliant` hook declaration: GLPI 12 removed token-based CSRF and now validates the browser `Sec-Fetch-Site`/`Origin` headers, so plugins declare nothing.
+- Manual GLPI version check in `plugin_screenshot_check_prerequisites()`; GLPI checks the declared requirements itself.
+
+## [3.0.0] GLPI 11 fork fixes - 2026-09-01
 
 ### Fixed
 - **Screenshot upload was completely broken**: the base64 `data:image/png;base64,...`
